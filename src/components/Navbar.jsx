@@ -4,7 +4,7 @@ import { useWindowScroll } from "react-use";
 import { useEffect, useRef, useState } from "react";
 import { TiLocationArrow } from "react-icons/ti";
 import { useNavigate } from "react-router-dom";
-import { logout } from "../appwrite";
+import { logout } from "../firebase";
 
 import Button from "./Button";
 

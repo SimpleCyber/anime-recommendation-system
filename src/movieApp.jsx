@@ -7,10 +7,12 @@ import MovieCard from "./components/MovieCard.jsx";
 import { useDebounce } from "react-use";
 import {
   getTrendingMovies,
-  updateSearchCount,
+  updateMovieClickCount,
   getUserPrefs,
   updateUserPrefs,
-} from "./appwrite.js";
+  getSavedMovies,
+} from "./firebase.js";
+import SaveMovieButton from "./components/SaveMovieButton.jsx";
 import "./movieApp.css";
 
 const API_BASE_URL = "https://api.themoviedb.org/3";
@@ -27,6 +29,7 @@ const API_OPTIONS = {
 const AnimeApp = ({ user, setUser }) => {
   const mainContentRef = useRef(null);
   const [activeView, setActiveView] = useState("discover"); // "discover" or "profile"
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -35,6 +38,10 @@ const AnimeApp = ({ user, setUser }) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const [trendingMovies, setTrendingMovies] = useState([]);
+
+  const [savedMovieIds, setSavedMovieIds] = useState([]);
+  const [savedMoviesData, setSavedMoviesData] = useState([]);
+  const [isLoadingSaved, setIsLoadingSaved] = useState(false);
 
   // Profile State
   const [profileData, setProfileData] = useState({
@@ -107,10 +114,6 @@ const AnimeApp = ({ user, setUser }) => {
       }
 
       setMovieList(data.results || []);
-
-      if (query && data.results.length > 0) {
-        await updateSearchCount(query, data.results[0]);
-      }
     } catch (error) {
       console.error(`Error fetching anime: ${error}`);
       setErrorMessage("Error fetching anime. Please try again later.");
@@ -154,10 +157,56 @@ const AnimeApp = ({ user, setUser }) => {
   };
 
   useEffect(() => {
+    if (user) {
+      loadSavedMovieIds();
+    }
+  }, [user]);
+
+  useEffect(() => {
     if (activeView === "discover") {
       fetchMovies(debouncedSearchTerm);
+    } else if (activeView === "saved") {
+      loadSavedMoviesData();
     }
   }, [debouncedSearchTerm, activeView]);
+
+  const loadSavedMovieIds = async () => {
+    try {
+      const ids = await getSavedMovies();
+      setSavedMovieIds(ids);
+    } catch (error) {
+      console.error("Error loading saved movie IDs", error);
+    }
+  };
+
+  const loadSavedMoviesData = async () => {
+    setIsLoadingSaved(true);
+    try {
+      const ids = await getSavedMovies();
+      setSavedMovieIds(ids);
+
+      // Fetch full movie details from TMDB for each saved ID
+      const moviePromises = ids.map(async (movieId) => {
+        try {
+          const res = await fetch(
+            `${API_BASE_URL}/movie/${movieId}`,
+            API_OPTIONS,
+          );
+          if (!res.ok) return null;
+          return await res.json();
+        } catch {
+          return null;
+        }
+      });
+
+      const movies = await Promise.all(moviePromises);
+      setSavedMoviesData(movies.filter(Boolean));
+    } catch (error) {
+      console.error("Error loading saved movies", error);
+    } finally {
+      setIsLoadingSaved(false);
+    }
+  };
 
   useEffect(() => {
     loadTrendingMovies();
@@ -200,16 +249,24 @@ const AnimeApp = ({ user, setUser }) => {
   };
 
   return (
-    <div className="anime-hub-container">
+    <div
+      className="anime-hub-container"
+      style={{ "--sidebar-width": isSidebarCollapsed ? "80px" : "256px" }}
+    >
       <Sidebar
         user={user}
         setUser={setUser}
         activeView={activeView}
         setActiveView={setActiveView}
         profilePic={profileData.profilePic}
+        isCollapsed={isSidebarCollapsed}
+        setIsCollapsed={setIsSidebarCollapsed}
       />
 
-      <main className="main-content" ref={mainContentRef}>
+      <main
+        className="main-content transition-all duration-300"
+        ref={mainContentRef}
+      >
         <div className="pattern" />
 
         {/* Floating background characters/elements */}
@@ -253,30 +310,48 @@ const AnimeApp = ({ user, setUser }) => {
                   </h2>
 
                   <ul>
-                    {trendingMovies.map((movie, index) => (
-                      <li key={movie.$id}>
-                        <a
-                          href={`/movies/${movie.movie_id}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="relative block group overflow-hidden rounded-2xl"
+                    {trendingMovies.map((movieStat, index) => {
+                      const movieItem = movieStat.movie;
+                      return (
+                        <li
+                          key={movieStat.$id}
+                          className="relative block group"
                         >
-                          <p className="absolute left-[-10px] bottom-[-10px] text-7xl font-black text-white/20 select-none z-10 group-hover:text-blue-400/30 transition-colors">
-                            {index + 1}
-                          </p>
-                          <img
-                            src={movie.poster_url}
-                            alt={movie.$id}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                          />
-                          <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
-                            <span className="bg-white text-black text-[10px] font-bold uppercase tracking-widest px-4 py-2 rounded-full transform translate-y-4 group-hover:translate-y-0 transition-transform">
-                              Watch Now
-                            </span>
+                          <a
+                            href={`/movies/${movieItem.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block overflow-hidden rounded-2xl"
+                            onClick={() => updateMovieClickCount(movieItem)}
+                          >
+                            <p className="absolute left-[-10px] bottom-[-10px] text-7xl font-black text-white/20 select-none z-10 group-hover:text-blue-400/30 transition-colors pointer-events-none">
+                              {index + 1}
+                            </p>
+                            <img
+                              src={
+                                movieItem.poster_path
+                                  ? `https://image.tmdb.org/t/p/w500${movieItem.poster_path}`
+                                  : "/no-movie.png"
+                              }
+                              alt={movieItem.title}
+                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            />
+                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm pointer-events-none">
+                              <span className="bg-white text-black text-[10px] font-bold uppercase tracking-widest px-4 py-2 rounded-full transform translate-y-4 group-hover:translate-y-0 transition-transform">
+                                Watch Now
+                              </span>
+                            </div>
+                          </a>
+                          <div className="absolute top-4 right-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <SaveMovieButton
+                              movie={movieItem}
+                              savedMovieIds={savedMovieIds}
+                              onSaveToggle={loadSavedMovieIds}
+                            />
                           </div>
-                        </a>
-                      </li>
-                    ))}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </section>
               )}
@@ -297,12 +372,57 @@ const AnimeApp = ({ user, setUser }) => {
                 ) : (
                   <ul>
                     {movieList.map((movie) => (
-                      <MovieCard key={movie.id} movie={movie} />
+                      <MovieCard
+                        key={movie.id}
+                        movie={movie}
+                        savedMovieIds={savedMovieIds}
+                        onSaveToggle={loadSavedMovieIds}
+                        onCardClick={updateMovieClickCount}
+                      />
                     ))}
                   </ul>
                 )}
               </section>
             </>
+          ) : activeView === "saved" ? (
+            <section className="saved-movies-section">
+              <header>
+                <h1 className="special-font font-zentry capitalize">
+                  Your <span className="text-gradient">Saved</span> Anime
+                </h1>
+                <p className="text-blue-50/40 mt-4 max-w-lg">
+                  A collection of the masterpieces you want to keep close.
+                </p>
+              </header>
+
+              <div className="mt-12 all-movies">
+                {isLoadingSaved ? (
+                  <Spinner />
+                ) : savedMoviesData.length === 0 ? (
+                  <div className="text-center py-20 flex flex-col items-center justify-center border-2 border-dashed border-white/10 rounded-3xl bg-white/5">
+                    <p className="text-xl text-blue-50/60 font-semibold mb-2">
+                      No saved anime yet
+                    </p>
+                    <p className="text-sm text-blue-50/40">
+                      Discover more movies and click the heart icon to save them
+                      here!
+                    </p>
+                  </div>
+                ) : (
+                  <ul>
+                    {savedMoviesData.map((movie) => (
+                      <MovieCard
+                        key={movie.id}
+                        movie={movie}
+                        savedMovieIds={savedMovieIds}
+                        onSaveToggle={loadSavedMoviesData}
+                        onCardClick={updateMovieClickCount}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </section>
           ) : (
             <section className="profile-section">
               <header>

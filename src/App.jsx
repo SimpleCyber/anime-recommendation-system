@@ -15,7 +15,7 @@ import Footer from "./components/Footer";
 import AnimeApp from "./movieApp.jsx";
 import Auth from "./components/Auth";
 import MovieDetails from "./components/MovieDetails";
-import { getCurrentUser } from "./appwrite";
+import { getCurrentUser } from "./firebase";
 
 const ProtectedRoute = ({ children, user, loading }) => {
   if (loading) return null; // Or a loading spinner
