@@ -13,6 +13,7 @@ import {
   getSavedMovies,
 } from "./firebase.js";
 import SaveMovieButton from "./components/SaveMovieButton.jsx";
+import RecommendedForYou from "./components/RecommendedForYou.jsx";
 import "./movieApp.css";
 
 const API_BASE_URL = "https://api.themoviedb.org/3";
@@ -432,6 +433,11 @@ const AnimeApp = ({ user, setUser }) => {
                     </button>
                   </div>
                 </section>
+              )}
+
+              {/* Demographic Recommendations */}
+              {!debouncedSearchTerm && user && (
+                <RecommendedForYou user={user} />
               )}
 
               {trendingMovies.length > 0 && !debouncedSearchTerm && (

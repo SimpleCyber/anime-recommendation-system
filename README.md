@@ -60,6 +60,11 @@ Anime Hub is a dynamic and modern Anime Recommendation System designed to help y
 
 With integration to the TMDB API, it brings you real-time information on top-airing, most popular, and latest anime. You can search across a massive database, save your favorites using Firebase backend integration, and customize your user profile.
 
+### Demographic Recommendation Model
+Anime Hub utilizes a purely demographic-based recommendation system to suggest anime tailored to each user. Instead of relying solely on global popularity or generic genres, our custom algorithm analyzes your profile details (such as **Age, State, and Country**) and compares them against the entire user base over our Firebase backend.
+
+By employing **Nearest Neighbor** and **Similarity Scoring** methodologies, the system groups users into a network based on shared backgrounds. It then calculates an accrued weight corresponding to the movies saved by your most similar peers, resulting in a personalized "Recommended For You" carousel. This custom engine ensures you can discover relevant anime effectively based entirely on demographic clustering.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ### Built With
