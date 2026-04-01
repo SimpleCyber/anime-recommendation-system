@@ -28,17 +28,25 @@ const API_OPTIONS = {
 
 const SmallMovieCard = ({ movie }) => {
   return (
-    <li className="small-movie-card flex items-center gap-4 bg-transparent group cursor-pointer">
-      <img src={movie.poster_path ? `https://image.tmdb.org/t/p/w200${movie.poster_path}` : "/no-movie.png"} alt={movie.title} className="w-[60px] h-[80px] object-cover rounded-md shadow-lg group-hover:opacity-80 transition-opacity" />
-      <div className="small-movie-info flex flex-col justify-center flex-1">
-        <h4 className="title-clamp text-white font-semibold text-[15px] line-clamp-1 mb-2 group-hover:text-pink-400 transition-colors">{movie.title || movie.name}</h4>
-        <div className="small-movie-meta flex items-center gap-2 text-[12px] text-gray-400">
-          <span className="cc-tag bg-[#ccfed2] text-[#2b7139] px-1 font-bold rounded-sm flex items-center gap-1">CC <span className="text-black font-black">10</span></span>
-          <span className="mic-tag bg-[#9683ff] text-white px-1 font-bold rounded-sm flex items-center gap-1"><svg viewBox="0 0 24 24" fill="currentColor" width="10" height="10"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg> 5</span>
-          <span className="dot w-1 h-1 bg-gray-500 rounded-full"></span>
-          <span>TV</span>
+    <li>
+      <a 
+        href={`/movies/${movie.id}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center gap-4 bg-transparent group cursor-pointer w-full"
+        onClick={() => updateMovieClickCount(movie)}
+      >
+        <img src={movie.poster_path ? `https://image.tmdb.org/t/p/w200${movie.poster_path}` : "/no-movie.png"} alt={movie.title} className="w-[60px] h-[80px] object-cover rounded-md shadow-lg group-hover:opacity-80 transition-opacity shrink-0" />
+        <div className="small-movie-info flex flex-col justify-center flex-1 overflow-hidden">
+          <h4 className="title-clamp text-white font-semibold text-[15px] truncate mb-2 group-hover:text-pink-400 transition-colors w-full">{movie.title || movie.name}</h4>
+          <div className="small-movie-meta flex items-center gap-2 text-[12px] text-gray-400 shrink-0">
+            <span className="cc-tag bg-[#ccfed2] text-[#2b7139] px-1 font-bold rounded-sm flex items-center gap-1">CC <span className="text-black font-black">10</span></span>
+            <span className="mic-tag bg-[#9683ff] text-white px-1 font-bold rounded-sm flex items-center gap-1"><svg viewBox="0 0 24 24" fill="currentColor" width="10" height="10"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg> 5</span>
+            <span className="dot w-1 h-1 bg-gray-500 rounded-full"></span>
+            <span>TV</span>
+          </div>
         </div>
-      </div>
+      </a>
     </li>
   );
 };
@@ -305,7 +313,7 @@ const AnimeApp = ({ user, setUser }) => {
       />
 
       <main
-        className="main-content transition-all duration-300"
+        className="main-content min-w-0 transition-all duration-300"
         ref={mainContentRef}
       >
         <div className="pattern" />
@@ -426,7 +434,7 @@ const AnimeApp = ({ user, setUser }) => {
                 <div className="share-banner flex flex-wrap lg:flex-nowrap items-center gap-4 bg-[#1d1c22] rounded-xl p-4 text-white mb-12">
                   <img src="https://hianime.to/images/share-icon.gif" alt="Share" className="h-16 w-16 md:h-20 md:w-20 rounded-full" onError={(e) => {e.target.style.display='none'}} />
                   <div className="share-text-block flex flex-col text-pink-400 mr-8">
-                    <span className="share-title font-bold text-lg md:text-xl">Share HIANIME</span>
+                    <span className="share-title font-bold text-lg md:text-xl">Share ANiME HuB</span>
                     <span className="share-sub text-white/70 text-sm">to your friends</span>
                   </div>
                   <div className="share-count hidden md:flex flex-col mr-8 shrink-0">
@@ -434,11 +442,22 @@ const AnimeApp = ({ user, setUser }) => {
                     <small className="text-gray-400 text-xs text-center -mt-1">Shares</small>
                   </div>
                   <div className="share-buttons flex items-center gap-2 md:gap-3 flex-wrap">
-                    <button className="share-btn text-white bg-[#0088cc] rounded-full px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold flex items-center gap-2 hover:scale-105 transition"><i className="fab fa-telegram-plane"></i> Share</button>
-                    <button className="share-btn text-white bg-black rounded-full px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold flex items-center gap-2 hover:scale-105 transition border border-white/20"><i className="fa-brands fa-x-twitter"></i> Share</button>
-                    <button className="share-btn text-white bg-[#1877f2] rounded-full px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold flex items-center gap-2 hover:scale-105 transition"><i className="fab fa-facebook-f"></i> Share</button>
-                    <button className="share-btn text-white bg-[#FF4500] rounded-full px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold items-center gap-2 hover:scale-105 transition hidden sm:flex"><i className="fab fa-reddit-alien"></i> Share</button>
-                    <button className="share-btn text-white bg-[#86c127] rounded-full px-3 md:px-4 py-2 text-xs md:text-sm font-bold flex items-center justify-center hover:scale-105 transition"><i className="fas fa-link"></i></button>
+                    <a href={`https://t.me/share/url?url=${encodeURIComponent(window.location.origin)}&text=${encodeURIComponent("Check out this awesome Anime Hub!")}`} target="_blank" rel="noreferrer" className="share-btn text-white bg-[#0088cc] rounded-full px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold flex items-center justify-center gap-2 hover:scale-105 transition">
+                      <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.19-.08-.05-.19-.02-.27 0-.12.03-1.99 1.25-5.61 3.68-.53.36-1.01.54-1.44.53-.47-.01-1.38-.27-2.06-.49-.83-.27-1.49-.41-1.43-.87.03-.24.36-.48.98-.74 3.84-1.66 6.4-2.76 7.68-3.3 3.65-1.54 4.41-1.8 4.9-1.81.11 0 .35.03.48.14.11.09.14.22.14.34-.01.07-.01.19-.03.38z"/></svg> 
+                      Share
+                    </a>
+                    <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.origin)}&text=${encodeURIComponent("Check out this awesome Anime Hub!")}`} target="_blank" rel="noreferrer" className="share-btn text-white bg-black border border-white/20 rounded-full px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold flex items-center justify-center gap-2 hover:scale-105 transition">
+                      <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                      Share
+                    </a>
+                    <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.origin)}`} target="_blank" rel="noreferrer" className="share-btn text-white bg-[#1877f2] rounded-full px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold flex items-center justify-center gap-2 hover:scale-105 transition">
+                      <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                      Share
+                    </a>
+                    <a href={`https://wa.me/?text=${encodeURIComponent("Check out this awesome Anime Hub! " + window.location.origin)}`} target="_blank" rel="noreferrer" className="share-btn text-white bg-[#25D366] rounded-full px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold flex items-center justify-center gap-2 hover:scale-105 transition">
+                      <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                      Share
+                    </a>
                   </div>
                 </div>
               )}
@@ -447,12 +466,12 @@ const AnimeApp = ({ user, setUser }) => {
               {!debouncedSearchTerm && (
                 <section className="comments-preview-section flex gap-8 mb-16 h-auto min-h-[250px]">
                    <div className="comments-hero-img hidden lg:block w-72 shrink-0 self-end -mb-4">
-                     <img src="https://hianime.to/images/emilia.png?v=0.1" alt="Character" className="w-full h-auto object-contain drop-shadow-[-10px_10px_15px_rgba(0,0,0,0.5)]" onError={(e)=> {e.target.style.display='none'}} />
+                     <img src="/comments.png" alt="Character" className="w-full mb-5 h-auto object-contain drop-shadow-[-10px_10px_15px_rgba(0,0,0,0.5)]" onError={(e)=> {e.target.style.display='none'}} />
                    </div>
                    <div className="comments-container flex-1 bg-[#1d1c22] rounded-xl p-6 lg:p-8 border border-white/5">
                      <div className="comments-tabs flex items-center gap-6 border-b border-white/10 pb-4">
                        <button className="active text-pink-400 font-bold border border-pink-400/50 rounded-full py-1.5 px-4 text-sm bg-pink-400/10">Newest Comments</button>
-                       <button className="text-white hover:text-pink-400 font-bold text-sm transition">Top Comments</button>
+                       {/* <button className="text-white hover:text-pink-400 font-bold text-sm transition">Top Comments</button> */}
                      </div>
                      <div className="comments-list grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4 mt-6">
                        {/* Hardcoded 4 dummy comments */}
