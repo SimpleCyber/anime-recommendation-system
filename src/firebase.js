@@ -182,7 +182,7 @@ export const getTrendingMovies = async () => {
     const q = query(
       collection(db, "movie_clicks"),
       orderBy("count", "desc"),
-      limit(5),
+      limit(10),
     );
     const querySnapshot = await getDocs(q);
     return querySnapshot.docs.map((documentSnap) => {

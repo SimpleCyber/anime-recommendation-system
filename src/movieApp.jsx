@@ -26,6 +26,23 @@ const API_OPTIONS = {
   },
 };
 
+const SmallMovieCard = ({ movie }) => {
+  return (
+    <li className="small-movie-card flex items-center gap-4 bg-transparent group cursor-pointer">
+      <img src={movie.poster_path ? `https://image.tmdb.org/t/p/w200${movie.poster_path}` : "/no-movie.png"} alt={movie.title} className="w-[60px] h-[80px] object-cover rounded-md shadow-lg group-hover:opacity-80 transition-opacity" />
+      <div className="small-movie-info flex flex-col justify-center flex-1">
+        <h4 className="title-clamp text-white font-semibold text-[15px] line-clamp-1 mb-2 group-hover:text-pink-400 transition-colors">{movie.title || movie.name}</h4>
+        <div className="small-movie-meta flex items-center gap-2 text-[12px] text-gray-400">
+          <span className="cc-tag bg-[#ccfed2] text-[#2b7139] px-1 font-bold rounded-sm flex items-center gap-1">CC <span className="text-black font-black">10</span></span>
+          <span className="mic-tag bg-[#9683ff] text-white px-1 font-bold rounded-sm flex items-center gap-1"><svg viewBox="0 0 24 24" fill="currentColor" width="10" height="10"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg> 5</span>
+          <span className="dot w-1 h-1 bg-gray-500 rounded-full"></span>
+          <span>TV</span>
+        </div>
+      </div>
+    </li>
+  );
+};
+
 const AnimeApp = ({ user, setUser }) => {
   const mainContentRef = useRef(null);
   const [activeView, setActiveView] = useState("discover"); // "discover" or "profile"
@@ -42,6 +59,11 @@ const AnimeApp = ({ user, setUser }) => {
   const [savedMovieIds, setSavedMovieIds] = useState([]);
   const [savedMoviesData, setSavedMoviesData] = useState([]);
   const [isLoadingSaved, setIsLoadingSaved] = useState(false);
+
+  const [topAiring, setTopAiring] = useState([]);
+  const [mostPopular, setMostPopular] = useState([]);
+  const [mostFavourite, setMostFavourite] = useState([]);
+  const [latestCompleted, setLatestCompleted] = useState([]);
 
   // Profile State
   const [profileData, setProfileData] = useState({
@@ -156,6 +178,24 @@ const AnimeApp = ({ user, setUser }) => {
     }
   };
 
+  const fetchMultiCategories = async () => {
+    try {
+      const [nowPlayingRes, popularRes, topRatedRes, latestRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/movie/now_playing?with_genres=16`, API_OPTIONS),
+        fetch(`${API_BASE_URL}/movie/popular?with_genres=16`, API_OPTIONS),
+        fetch(`${API_BASE_URL}/movie/top_rated?with_genres=16`, API_OPTIONS),
+        fetch(`${API_BASE_URL}/discover/movie?with_genres=16&sort_by=primary_release_date.desc&primary_release_date.lte=${new Date().toISOString().split('T')[0]}`, API_OPTIONS)
+      ]);
+
+      if (nowPlayingRes.ok) setTopAiring((await nowPlayingRes.json()).results.slice(0, 5));
+      if (popularRes.ok) setMostPopular((await popularRes.json()).results.slice(0, 5));
+      if (topRatedRes.ok) setMostFavourite((await topRatedRes.json()).results.slice(0, 5));
+      if (latestRes.ok) setLatestCompleted((await latestRes.json()).results.slice(0, 5));
+    } catch (error) {
+      console.error("Error fetching multi categories", error);
+    }
+  };
+
   useEffect(() => {
     if (user) {
       loadSavedMovieIds();
@@ -211,6 +251,7 @@ const AnimeApp = ({ user, setUser }) => {
   useEffect(() => {
     loadTrendingMovies();
     loadProfilePrefs();
+    fetchMultiCategories();
 
     // Entrance animation
     gsap.fromTo(
@@ -293,71 +334,187 @@ const AnimeApp = ({ user, setUser }) => {
         <div className="wrapper">
           {activeView === "discover" ? (
             <>
-              <header>
-                <h1 className="special-font font-zentry capitalize">
-                  Find Your <span className="text-gradient">Anime</span> to
-                  Enjoy <br />
-                  Without the Hassle
-                </h1>
-
+              {/* Top Search & Filter Bar */}
+              <div className="top-search-bar flex items-center gap-4 mb-4">
                 <Search searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
-              </header>
+                <div className="hidden lg:flex items-center gap-3">
+                  <button className="h-10 w-10 bg-[#5865F2] text-white rounded-full flex items-center justify-center hover:scale-110 transition shrink-0"><i className="fab fa-discord"></i></button>
+                  <button className="h-10 w-10 bg-[#0088cc] text-white rounded-full flex items-center justify-center hover:scale-110 transition shrink-0"><i className="fab fa-telegram-plane"></i></button>
+                  <button className="h-10 w-10 bg-[#FF4500] text-white rounded-full flex items-center justify-center hover:scale-110 transition shrink-0"><i className="fab fa-reddit-alien"></i></button>
+                  <button className="h-10 w-10 bg-[#1DA1F2] text-white rounded-full flex items-center justify-center hover:scale-110 transition shrink-0"><i className="fab fa-twitter"></i></button>
+                </div>
+              </div>
 
-              {trendingMovies.length > 0 && !debouncedSearchTerm && (
-                <section className="trending">
-                  <h2 className="special-font uppercase tracking-tighter">
-                    Trending Anime
-                  </h2>
-
-                  <ul>
-                    {trendingMovies.map((movieStat, index) => {
-                      const movieItem = movieStat.movie;
-                      return (
-                        <li
-                          key={movieStat.$id}
-                          className="relative block group"
-                        >
-                          <a
-                            href={`/movies/${movieItem.id}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="block overflow-hidden rounded-2xl"
-                            onClick={() => updateMovieClickCount(movieItem)}
-                          >
-                            <p className="absolute left-[-10px] bottom-[-10px] text-7xl font-black text-white/20 select-none z-10 group-hover:text-blue-400/30 transition-colors pointer-events-none">
-                              {index + 1}
-                            </p>
-                            <img
-                              src={
-                                movieItem.poster_path
-                                  ? `https://image.tmdb.org/t/p/w500${movieItem.poster_path}`
-                                  : "/no-movie.png"
-                              }
-                              alt={movieItem.title}
-                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                            />
-                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm pointer-events-none">
-                              <span className="bg-white text-black text-[10px] font-bold uppercase tracking-widest px-4 py-2 rounded-full transform translate-y-4 group-hover:translate-y-0 transition-transform">
-                                Watch Now
-                              </span>
-                            </div>
-                          </a>
-                          <div className="absolute top-4 right-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                            <SaveMovieButton
-                              movie={movieItem}
-                              savedMovieIds={savedMovieIds}
-                              onSaveToggle={loadSavedMovieIds}
-                            />
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
+              {/* Spotlight / Hero */}
+              {!debouncedSearchTerm && movieList.length > 0 && (
+                <section className="spotlight-hero shrink-0 relative w-full rounded-2xl overflow-hidden mb-12 h-[300px] md:h-[450px]">
+                  <div className="spotlight-bg absolute inset-0">
+                    <img
+                      src={movieList[0].backdrop_path ? `https://image.tmdb.org/t/p/original${movieList[0].backdrop_path}` : "/hero-bg.png"}
+                      alt={movieList[0].title}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="spotlight-overlay absolute inset-0 bg-gradient-to-r from-[#17161b] via-[#17161b]/90 to-transparent"></div>
+                    <div className="spotlight-overlay-bottom absolute inset-0 bg-gradient-to-t from-[#121115] via-transparent to-transparent"></div>
+                  </div>
+                  <div className="spotlight-content relative z-10 p-6 md:p-12 md:max-w-2xl flex flex-col justify-center h-full">
+                    <span className="spotlight-tag text-pink-400 font-semibold mb-2 text-sm md:text-base">#1 Spotlight</span>
+                    <h1 className="spotlight-title text-3xl md:text-5xl font-bold text-white mb-4 line-clamp-2 leading-tight">{movieList[0].title || movieList[0].name}</h1>
+                    <div className="spotlight-meta flex items-center gap-4 text-xs md:text-sm text-gray-300 font-medium mb-4">
+                      <span className="flex items-center gap-1"><i className="fas fa-play-circle"></i> TV</span>
+                      <span className="flex items-center gap-1"><i className="fas fa-clock"></i> 24m</span>
+                      <span className="flex items-center gap-1"><i className="fas fa-calendar"></i> {movieList[0].release_date || "Unknown"}</span>
+                      <span className="quality-tag bg-white text-black px-1.5 py-0.5 rounded font-bold text-[10px]">HD</span>
+                    </div>
+                    <p className="spotlight-desc text-sm md:text-base text-gray-400 line-clamp-3 mb-6">{movieList[0].overview}</p>
+                    <div className="spotlight-actions flex items-center gap-4">
+                      <button className="watch-now-btn bg-pink-400 hover:bg-pink-500 text-black px-6 py-3 rounded-full font-bold flex items-center gap-2 transition" onClick={() => updateMovieClickCount(movieList[0])}>
+                        <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M8 5v14l11-7z" /></svg>
+                        Watch Now
+                      </button>
+                      <button className="detail-btn bg-white/10 hover:bg-white/20 text-white px-6 py-3 rounded-full font-bold flex items-center gap-2 transition">
+                        Detail <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                      </button>
+                    </div>
+                  </div>
                 </section>
               )}
 
-              <section className="all-movies">
-                <h2 className="special-font uppercase tracking-tighter">
+              {trendingMovies.length > 0 && !debouncedSearchTerm && (
+                <section className="trending mb-8 relative">
+                  <h2 className="section-title text-pink-400 font-bold text-2xl mb-6">Trending</h2>
+                  <div className="trending-carousel-wrapper relative overflow-hidden">
+                    <ul className="trending-carousel flex gap-4 overflow-x-auto pb-4 snap-x no-scrollbar">
+                      {trendingMovies.map((movieStat, index) => {
+                        const movieItem = movieStat.movie;
+                        return (
+                          <li
+                            key={movieStat.$id}
+                            className="relative shrink-0 snap-start w-1/4 md:w-1/6 lg:w-1/8 trending-card group"
+                          >
+                            <a
+                              href={`/movies/${movieItem.id}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block overflow-hidden rounded-md relative"
+                              onClick={() => updateMovieClickCount(movieItem)}
+                            >
+                              <img
+                                src={
+                                  movieItem.poster_path
+                                    ? `https://image.tmdb.org/t/p/w500${movieItem.poster_path}`
+                                    : "/no-movie.png"
+                                }
+                                alt={movieItem.title}
+                                className="w-full aspect-[2/3] object-cover transition-transform duration-300 group-hover:scale-105 group-hover:opacity-60"
+                              />
+                              <div className="trending-number-box absolute bottom-0 left-0 right-0 flex items-end p-2 pb-0 pt-8 bg-gradient-to-t from-black via-black/50 to-transparent">
+                                <span className="trending-number text-5xl md:text-7xl font-bold text-white [text-shadow:_0_2px_4px_rgb(0_0_0_/_80%)] truncate w-1/4 self-end -mb-2 -ml-2">{index + 1}</span>
+                                <span className="trending-title-vertical text-white font-semibold text-xs md:text-sm truncate w-3/4 self-center ml-2">{movieItem.title || movieItem.name}</span>
+                              </div>
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                </section>
+              )}
+
+              {/* Share Banner Simulator */}
+              {!debouncedSearchTerm && (
+                <div className="share-banner flex flex-wrap lg:flex-nowrap items-center gap-4 bg-[#1d1c22] rounded-xl p-4 text-white mb-12">
+                  <img src="https://hianime.to/images/share-icon.gif" alt="Share" className="h-16 w-16 md:h-20 md:w-20 rounded-full" onError={(e) => {e.target.style.display='none'}} />
+                  <div className="share-text-block flex flex-col text-pink-400 mr-8">
+                    <span className="share-title font-bold text-lg md:text-xl">Share HIANIME</span>
+                    <span className="share-sub text-white/70 text-sm">to your friends</span>
+                  </div>
+                  <div className="share-count hidden md:flex flex-col mr-8 shrink-0">
+                    <span className="font-bold text-2xl lg:text-3xl text-white">520k</span>
+                    <small className="text-gray-400 text-xs text-center -mt-1">Shares</small>
+                  </div>
+                  <div className="share-buttons flex items-center gap-2 md:gap-3 flex-wrap">
+                    <button className="share-btn text-white bg-[#0088cc] rounded-full px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold flex items-center gap-2 hover:scale-105 transition"><i className="fab fa-telegram-plane"></i> Share</button>
+                    <button className="share-btn text-white bg-black rounded-full px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold flex items-center gap-2 hover:scale-105 transition border border-white/20"><i className="fa-brands fa-x-twitter"></i> Share</button>
+                    <button className="share-btn text-white bg-[#1877f2] rounded-full px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold flex items-center gap-2 hover:scale-105 transition"><i className="fab fa-facebook-f"></i> Share</button>
+                    <button className="share-btn text-white bg-[#FF4500] rounded-full px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold items-center gap-2 hover:scale-105 transition hidden sm:flex"><i className="fab fa-reddit-alien"></i> Share</button>
+                    <button className="share-btn text-white bg-[#86c127] rounded-full px-3 md:px-4 py-2 text-xs md:text-sm font-bold flex items-center justify-center hover:scale-105 transition"><i className="fas fa-link"></i></button>
+                  </div>
+                </div>
+              )}
+
+              {/* Comments Placeholder */}
+              {!debouncedSearchTerm && (
+                <section className="comments-preview-section flex gap-8 mb-16 h-auto min-h-[250px]">
+                   <div className="comments-hero-img hidden lg:block w-72 shrink-0 self-end -mb-4">
+                     <img src="https://hianime.to/images/emilia.png?v=0.1" alt="Character" className="w-full h-auto object-contain drop-shadow-[-10px_10px_15px_rgba(0,0,0,0.5)]" onError={(e)=> {e.target.style.display='none'}} />
+                   </div>
+                   <div className="comments-container flex-1 bg-[#1d1c22] rounded-xl p-6 lg:p-8 border border-white/5">
+                     <div className="comments-tabs flex items-center gap-6 border-b border-white/10 pb-4">
+                       <button className="active text-pink-400 font-bold border border-pink-400/50 rounded-full py-1.5 px-4 text-sm bg-pink-400/10">Newest Comments</button>
+                       <button className="text-white hover:text-pink-400 font-bold text-sm transition">Top Comments</button>
+                     </div>
+                     <div className="comments-list grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4 mt-6">
+                       {/* Hardcoded 4 dummy comments */}
+                       {[
+                         {id: 1, title: "Attack on Titan", tag: "AOT", user: "Shiganshina"},
+                         {id: 2, title: "Naruto Shippuden", tag: "NSP", user: "Konoha"},
+                         {id: 3, title: "One Piece", tag: "OP", user: "East Blue"},
+                         {id: 4, title: "Death Note", tag: "DN", user: "Tokyo"}
+                       ].map(c => (
+                          <div key={c.id} className="comment-card bg-[#28262f] p-4 lg:p-5 rounded-xl text-sm shadow-lg flex flex-col justify-between hover:bg-[#2f2c38] transition border border-white/5 h-full">
+                            <div>
+                              <div className="flex items-start gap-4 mb-4">
+                                 <div className="w-10 h-10 shrink-0 bg-yellow-400 rounded-full flex items-center justify-center font-bold text-red-500 border-2 border-pink-400">
+                                   <i className="fas fa-ghost"></i>
+                                 </div>
+                                 <div className="flex flex-col">
+                                   <h4 className="font-bold text-white leading-tight">{c.title}</h4>
+                                   <p className="text-[11px] text-gray-400 mt-1">{c.user} - <span className="text-gray-500">2h ago</span></p>
+                                 </div>
+                              </div>
+                              <p className="text-[#c1c1c1] text-[13px] mb-4 line-clamp-3 leading-relaxed">{c.title} is an epic anime where humanity fights for survival and uncovers deep truths about their world...</p>
+                            </div>
+                            <div className="text-pink-400 text-xs font-bold flex items-center gap-2"><i className="fas fa-film"></i> {c.tag}</div>
+                          </div>
+                       ))}
+                     </div>
+                   </div>
+                </section>
+              )}
+
+              {/* Multi-Category Grid */}
+              {!debouncedSearchTerm && (
+                <section className="multi-category-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8">
+                  <div className="category-col">
+                     <h3 className="category-title text-pink-400 font-bold text-xl mb-6 truncate">Top Airing</h3>
+                     <ul className="category-list flex flex-col gap-4">
+                       {topAiring.map(movie => <SmallMovieCard key={movie.id} movie={movie} />)}
+                     </ul>
+                  </div>
+                  <div className="category-col">
+                     <h3 className="category-title text-[#b5a6ff] font-bold text-xl mb-6 truncate">Most Popular</h3>
+                     <ul className="category-list flex flex-col gap-4">
+                       {mostPopular.map(movie => <SmallMovieCard key={movie.id} movie={movie} />)}
+                     </ul>
+                  </div>
+                  <div className="category-col">
+                     <h3 className="category-title text-pink-400 font-bold text-xl mb-6 truncate">Most Favourite</h3>
+                     <ul className="category-list flex flex-col gap-4">
+                       {mostFavourite.map(movie => <SmallMovieCard key={movie.id} movie={movie} />)}
+                     </ul>
+                  </div>
+                  <div className="category-col">
+                     <h3 className="category-title text-[#b5a6ff] font-bold text-xl mb-6 truncate">Latest Completed</h3>
+                     <ul className="category-list flex flex-col gap-4">
+                       {latestCompleted.map(movie => <SmallMovieCard key={movie.id} movie={movie} />)}
+                     </ul>
+                  </div>
+                </section>
+              )}
+
+              <section className="all-movies mt-20">
+                <h2 className="section-title text-pink-400 font-bold text-2xl mb-6 uppercase tracking-tighter">
                   {debouncedSearchTerm
                     ? `Search results for "${debouncedSearchTerm}"`
                     : "Discover More"}
