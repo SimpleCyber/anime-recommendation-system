@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import Spinner from "./Spinner";
+import SaveMovieButton from "./SaveMovieButton";
+import { getSavedMovies } from "../firebase";
 
 const API_BASE_URL = "https://api.themoviedb.org/3";
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
@@ -18,6 +20,7 @@ const MovieDetails = () => {
   const [movie, setMovie] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [savedMovieIds, setSavedMovieIds] = useState([]);
 
   useEffect(() => {
     const fetchMovieDetails = async () => {
@@ -38,7 +41,17 @@ const MovieDetails = () => {
       }
     };
 
+    const fetchSavedIds = async () => {
+      try {
+        const ids = await getSavedMovies();
+        setSavedMovieIds(ids);
+      } catch (err) {
+        console.error("Failed to fetch saved movies", err);
+      }
+    };
+
     fetchMovieDetails();
+    fetchSavedIds();
   }, [id]);
 
   if (loading)
@@ -68,7 +81,7 @@ const MovieDetails = () => {
         </Link>
 
         <div className="flex flex-col md:flex-row gap-12 mt-4">
-          <div className="w-full md:w-1/3 shrink-0">
+          <div className="w-full md:w-1/3 shrink-0 relative">
             <img
               src={
                 movie.poster_path
@@ -78,6 +91,7 @@ const MovieDetails = () => {
               alt={movie.title}
               className="rounded-3xl shadow-2xl w-full border border-white/10"
             />
+            <SaveMovieButton movie={movie} savedMovieIds={savedMovieIds} />
           </div>
 
           <div className="flex-1">

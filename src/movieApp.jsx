@@ -73,6 +73,8 @@ const AnimeApp = ({ user, setUser }) => {
   const [mostFavourite, setMostFavourite] = useState([]);
   const [latestCompleted, setLatestCompleted] = useState([]);
 
+  const [currentSpotlightIndex, setCurrentSpotlightIndex] = useState(0);
+
   // Profile State
   const [profileData, setProfileData] = useState({
     name: user?.name || "",
@@ -257,6 +259,25 @@ const AnimeApp = ({ user, setUser }) => {
   };
 
   useEffect(() => {
+    if (movieList.length === 0 || debouncedSearchTerm) return;
+    
+    // Auto-advance spotlight every 5 seconds
+    const interval = setInterval(() => {
+      setCurrentSpotlightIndex((prev) => (prev + 1) % Math.min(5, movieList.length));
+    }, 5000);
+    
+    return () => clearInterval(interval);
+  }, [movieList, debouncedSearchTerm]);
+
+  const handleSpotlightNext = () => {
+    setCurrentSpotlightIndex((prev) => (prev + 1) % Math.min(5, movieList.length));
+  };
+
+  const handleSpotlightPrev = () => {
+    setCurrentSpotlightIndex((prev) => (prev - 1 + Math.min(5, movieList.length)) % Math.min(5, movieList.length));
+  };
+
+  useEffect(() => {
     loadTrendingMovies();
     loadProfilePrefs();
     fetchMultiCategories();
@@ -346,44 +367,63 @@ const AnimeApp = ({ user, setUser }) => {
               <div className="top-search-bar flex items-center gap-4 mb-4">
                 <Search searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
                 <div className="hidden lg:flex items-center gap-3">
-                  <button className="h-10 w-10 bg-[#5865F2] text-white rounded-full flex items-center justify-center hover:scale-110 transition shrink-0"><i className="fab fa-discord"></i></button>
-                  <button className="h-10 w-10 bg-[#0088cc] text-white rounded-full flex items-center justify-center hover:scale-110 transition shrink-0"><i className="fab fa-telegram-plane"></i></button>
-                  <button className="h-10 w-10 bg-[#FF4500] text-white rounded-full flex items-center justify-center hover:scale-110 transition shrink-0"><i className="fab fa-reddit-alien"></i></button>
-                  <button className="h-10 w-10 bg-[#1DA1F2] text-white rounded-full flex items-center justify-center hover:scale-110 transition shrink-0"><i className="fab fa-twitter"></i></button>
+                  <a href="https://discord.com" target="_blank" rel="noreferrer" className="h-10 w-10 bg-[#5865F2] text-white rounded-full flex items-center justify-center hover:scale-110 transition shrink-0">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+                  </a>
+                  <a href="https://t.me" target="_blank" rel="noreferrer" className="h-10 w-10 bg-[#0088cc] text-white rounded-full flex items-center justify-center hover:scale-110 transition shrink-0">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.19-.08-.05-.19-.02-.27 0-.12.03-1.99 1.25-5.61 3.68-.53.36-1.01.54-1.44.53-.47-.01-1.38-.27-2.06-.49-.83-.27-1.49-.41-1.43-.87.03-.24.36-.48.98-.74 3.84-1.66 6.4-2.76 7.68-3.3 3.65-1.54 4.41-1.8 4.9-1.81.11 0 .35.03.48.14.11.09.14.22.14.34-.01.07-.01.19-.03.38z"/></svg>
+                  </a>
+                  <a href="https://reddit.com" target="_blank" rel="noreferrer" className="h-10 w-10 bg-[#FF4500] text-white rounded-full flex items-center justify-center hover:scale-110 transition shrink-0">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.688-.561-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg>
+                  </a>
+                  <a href="https://twitter.com" target="_blank" rel="noreferrer" className="h-10 w-10 bg-[#black] border border-white/20 text-white rounded-full flex items-center justify-center hover:scale-110 transition shrink-0">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                  </a>
                 </div>
               </div>
 
               {/* Spotlight / Hero */}
               {!debouncedSearchTerm && movieList.length > 0 && (
                 <section className="spotlight-hero shrink-0 relative w-full rounded-2xl overflow-hidden mb-12 h-[300px] md:h-[450px]">
-                  <div className="spotlight-bg absolute inset-0">
+                  <div className="spotlight-bg absolute inset-0 transition-opacity duration-500">
                     <img
-                      src={movieList[0].backdrop_path ? `https://image.tmdb.org/t/p/original${movieList[0].backdrop_path}` : "/hero-bg.png"}
-                      alt={movieList[0].title}
-                      className="w-full h-full object-cover"
+                      key={movieList[currentSpotlightIndex].id}
+                      src={movieList[currentSpotlightIndex].backdrop_path ? `https://image.tmdb.org/t/p/original${movieList[currentSpotlightIndex].backdrop_path}` : "/hero-bg.png"}
+                      alt={movieList[currentSpotlightIndex].title}
+                      className="w-full h-full object-cover animate-fade-in"
                     />
                     <div className="spotlight-overlay absolute inset-0 bg-gradient-to-r from-[#17161b] via-[#17161b]/90 to-transparent"></div>
                     <div className="spotlight-overlay-bottom absolute inset-0 bg-gradient-to-t from-[#121115] via-transparent to-transparent"></div>
                   </div>
-                  <div className="spotlight-content relative z-10 p-6 md:p-12 md:max-w-2xl flex flex-col justify-center h-full">
-                    <span className="spotlight-tag text-pink-400 font-semibold mb-2 text-sm md:text-base">#1 Spotlight</span>
-                    <h1 className="spotlight-title text-3xl md:text-5xl font-bold text-white mb-4 line-clamp-2 leading-tight">{movieList[0].title || movieList[0].name}</h1>
+                  <div className="spotlight-content relative z-10 p-6 md:p-12 md:max-w-2xl flex flex-col justify-center h-full animate-slide-up" key={`content-${movieList[currentSpotlightIndex].id}`}>
+                    <span className="spotlight-tag text-pink-400 font-semibold mb-2 text-sm md:text-base">#{currentSpotlightIndex + 1} Spotlight</span>
+                    <h1 className="spotlight-title text-3xl md:text-5xl font-bold text-white mb-4 line-clamp-2 leading-tight">{movieList[currentSpotlightIndex].title || movieList[currentSpotlightIndex].name}</h1>
                     <div className="spotlight-meta flex items-center gap-4 text-xs md:text-sm text-gray-300 font-medium mb-4">
                       <span className="flex items-center gap-1"><i className="fas fa-play-circle"></i> TV</span>
                       <span className="flex items-center gap-1"><i className="fas fa-clock"></i> 24m</span>
-                      <span className="flex items-center gap-1"><i className="fas fa-calendar"></i> {movieList[0].release_date || "Unknown"}</span>
+                      <span className="flex items-center gap-1"><i className="fas fa-calendar"></i> {movieList[currentSpotlightIndex].release_date || "Unknown"}</span>
                       <span className="quality-tag bg-white text-black px-1.5 py-0.5 rounded font-bold text-[10px]">HD</span>
                     </div>
-                    <p className="spotlight-desc text-sm md:text-base text-gray-400 line-clamp-3 mb-6">{movieList[0].overview}</p>
+                    <p className="spotlight-desc text-sm md:text-base text-gray-400 line-clamp-3 mb-6">{movieList[currentSpotlightIndex].overview}</p>
                     <div className="spotlight-actions flex items-center gap-4">
-                      <button className="watch-now-btn bg-pink-400 hover:bg-pink-500 text-black px-6 py-3 rounded-full font-bold flex items-center gap-2 transition" onClick={() => updateMovieClickCount(movieList[0])}>
+                      <button className="watch-now-btn bg-pink-400 hover:bg-pink-500 text-black px-6 py-3 rounded-full font-bold flex items-center gap-2 transition" onClick={() => updateMovieClickCount(movieList[currentSpotlightIndex])}>
                         <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M8 5v14l11-7z" /></svg>
                         Watch Now
                       </button>
-                      <button className="detail-btn bg-white/10 hover:bg-white/20 text-white px-6 py-3 rounded-full font-bold flex items-center gap-2 transition">
+                      <a href={`/movies/${movieList[currentSpotlightIndex].id}`} target="_blank" rel="noreferrer" className="detail-btn bg-white/10 hover:bg-white/20 text-white px-6 py-3 rounded-full font-bold flex items-center gap-2 transition">
                         Detail <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                      </button>
+                      </a>
                     </div>
+                  </div>
+                  
+                  {/* Manual Controls */}
+                  <div className="absolute right-6 bottom-6 z-20 flex flex-col md:flex-row items-center gap-2">
+                    <button onClick={handleSpotlightPrev} className="w-10 h-10 bg-black/50 hover:bg-white hover:text-black hover:scale-110 text-white backdrop-blur-md rounded flex items-center justify-center transition border border-white/10">
+                      <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5"><path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    </button>
+                    <button onClick={handleSpotlightNext} className="w-10 h-10 bg-black/50 hover:bg-white hover:text-black hover:scale-110 text-white backdrop-blur-md rounded flex items-center justify-center transition border border-white/10">
+                      <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    </button>
                   </div>
                 </section>
               )}
