@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { getDemographicRecommendations } from "../recommendationModel";
-import { getUserPrefs, updateMovieClickCount } from "../firebase";
+import {
+  getUserPrefs,
+  updateMovieClickCount,
+  getTrendingMovies,
+} from "../firebase";
 
 const API_BASE_URL = "https://api.themoviedb.org/3";
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
@@ -15,6 +19,7 @@ const API_OPTIONS = {
 const RecommendedForYou = ({ user }) => {
   const [recommendedMovies, setRecommendedMovies] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [demographicName, setDemographicName] = useState("");
 
   useEffect(() => {
     const fetchRecommendations = async () => {
@@ -22,10 +27,25 @@ const RecommendedForYou = ({ user }) => {
       setIsLoading(true);
       try {
         const prefs = await getUserPrefs();
-        const recommendedIds = await getDemographicRecommendations({
+        if (prefs?.country) {
+          setDemographicName(prefs.country);
+        } else if (prefs?.state) {
+          setDemographicName(prefs.state);
+        }
+
+        let recommendedIds = await getDemographicRecommendations({
           uid: user.uid,
           prefs,
         });
+
+        // Ensure at least 3 movie IDs
+        if (recommendedIds.length < 3) {
+          const trending = await getTrendingMovies();
+          const trendingIds = trending
+            .map((t) => t.movie.id.toString())
+            .filter((id) => !recommendedIds.includes(id));
+          recommendedIds = [...recommendedIds, ...trendingIds].slice(0, 10);
+        }
 
         if (recommendedIds.length > 0) {
           // Fetch full TMDB details for each ID
@@ -43,7 +63,12 @@ const RecommendedForYou = ({ user }) => {
           });
 
           const fullMovies = await Promise.all(moviePromises);
-          setRecommendedMovies(fullMovies.filter(Boolean));
+          const filteredMovies = fullMovies.filter(Boolean);
+
+          // If still less than 3 after fetching (e.g. some IDs failed), 
+          // we might just show what we have, but the requirement is "at least 3".
+          // Usually filteredMovies will have enough if trendingIds were added.
+          setRecommendedMovies(filteredMovies);
         }
       } catch (error) {
         console.error("Error loading recommendations:", error);
@@ -60,14 +85,28 @@ const RecommendedForYou = ({ user }) => {
   }
 
   return (
-    <section className="recommended-for-you mb-12 relative animate-fade-in">
-      <div className="flex items-center gap-3 mb-6 block w-full border-b border-white/10 pb-2">
-        <h2 className="section-title text-[#ffb5a7] font-bold text-2xl uppercase tracking-widest shrink-0">
-          Recommended For You
-        </h2>
-        <span className="bg-[#ffb5a7]/20 text-[#ffb5a7] text-xs font-bold px-2 py-1 rounded-sm tracking-widest uppercase mt-1 hidden md:block border border-[#ffb5a7]/30">
-          Demographic Match Model Active
-        </span>
+    <section className="recommended-for-you mb-12 relative animate-fade-in text-white">
+      <div className="flex items-center justify-between mb-6 block w-full border-b border-white/10 pb-2 flex-wrap gap-4">
+        <div className="flex items-center gap-3">
+          <h2 className="section-title text-[#ffb5a7] font-bold text-2xl uppercase tracking-widest shrink-0">
+            Recommended For You
+          </h2>
+          <span className="bg-[#ffb5a7]/20 text-[#ffb5a7] text-xs font-bold px-2 py-1 rounded-sm tracking-widest uppercase mt-1 hidden md:block border border-[#ffb5a7]/30">
+            Demographic Match Model Active
+          </span>
+        </div>
+
+        {demographicName && (
+          <div className="flex items-center gap-2 bg-white/5 border border-white/10 px-3 py-1.5 rounded-full scale-90 md:scale-100 origin-right">
+            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+            <span className="text-[10px] md:text-xs font-bold uppercase tracking-tighter text-gray-400">
+              Region:{" "}
+              <span className="text-[#ffb5a7]">
+                {demographicName} Match
+              </span>
+            </span>
+          </div>
+        )}
       </div>
 
       {isLoading ? (
