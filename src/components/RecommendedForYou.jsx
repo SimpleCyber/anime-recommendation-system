@@ -55,8 +55,8 @@ const RecommendedForYou = ({ user }) => {
     fetchRecommendations();
   }, [user]);
 
-  if (!user || (!isLoading && recommendedMovies.length === 0)) {
-    return null; // Don't show if no user or no recommendations found
+  if (!user) {
+    return null;
   }
 
   return (
@@ -79,7 +79,7 @@ const RecommendedForYou = ({ user }) => {
             ></div>
           ))}
         </div>
-      ) : (
+      ) : recommendedMovies.length > 0 ? (
         <div className="relative overflow-hidden w-full group py-2">
           <ul className="flex gap-4 overflow-x-auto pb-4 snap-x no-scrollbar">
             {recommendedMovies.map((movieItem) => (
@@ -115,6 +115,13 @@ const RecommendedForYou = ({ user }) => {
               </li>
             ))}
           </ul>
+        </div>
+      ) : (
+        <div className="bg-white/5 rounded-xl p-8 border border-white/5 text-center">
+          <p className="text-gray-400 text-sm">
+            Our Demographic Match Model is ready. Browse more anime to get
+            personalized recommendations!
+          </p>
         </div>
       )}
     </section>
