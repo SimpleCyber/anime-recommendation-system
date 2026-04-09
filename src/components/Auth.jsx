@@ -28,7 +28,7 @@ const Auth = ({ setUser }) => {
       const currentUser = await getCurrentUser();
       if (setUser) setUser(currentUser);
 
-      navigate("/movies");
+      navigate("/anime");
     } catch (err) {
       setError(err.message || "An error occurred during authentication.");
     } finally {
@@ -43,7 +43,7 @@ const Auth = ({ setUser }) => {
       await signInWithGoogle();
       const currentUser = await getCurrentUser();
       if (setUser) setUser(currentUser);
-      navigate("/movies");
+      navigate("/anime");
     } catch (err) {
       setError(
         err.message || "An error occurred during Google authentication.",

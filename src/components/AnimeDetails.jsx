@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import Spinner from "./Spinner";
-import SaveMovieButton from "./SaveMovieButton";
+import SaveMovieButton from "./SaveAnimeButton";
 import { getSavedMovies } from "../firebase";
 
 const API_BASE_URL = "https://api.themoviedb.org/3";
@@ -74,7 +74,7 @@ const MovieDetails = () => {
     <div className="min-h-screen bg-black text-white font-sans p-8">
       <div className="max-w-6xl mx-auto">
         <Link
-          to="/movies"
+          to="/anime"
           className="text-blue-400 hover:underline mb-8 inline-block"
         >
           ← Back to Hub

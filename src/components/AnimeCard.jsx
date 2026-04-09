@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import SaveMovieButton from "./SaveMovieButton";
+import SaveMovieButton from "./SaveAnimeButton";
 
 const MovieCard = ({ movie, savedMovieIds, onSaveToggle, onCardClick }) => {
   const {
@@ -14,7 +14,7 @@ const MovieCard = ({ movie, savedMovieIds, onSaveToggle, onCardClick }) => {
   return (
     <div className="relative group rounded-2xl">
       <a
-        href={`/movies/${id}`}
+        href={`/anime/${id}`}
         target="_blank"
         rel="noopener noreferrer"
         className="movie-card block transition-all hover:scale-105 active:scale-95"

@@ -92,7 +92,7 @@ const NavBar = ({ user, setUser }) => {
               hoverTitle="Explore Anime"
               rightIcon={<TiLocationArrow />}
               containerClass="bg-blue-50 md:flex hidden items-center justify-center gap-1"
-              onClick={() => navigate("/movies")}
+              onClick={() => navigate("/anime")}
             />
           </div>
 

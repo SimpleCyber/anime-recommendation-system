@@ -161,7 +161,7 @@ const Hero = () => {
               title="Start Watching"
               leftIcon={<TiLocationArrow />}
               containerClass="bg-yellow-300 flex-center gap-1"
-              onClick={() => navigate("/movies")}
+              onClick={() => navigate("/anime")}
             />
           </div>
         </div>

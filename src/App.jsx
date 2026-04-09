@@ -12,9 +12,9 @@ import Features from "./components/Features";
 import Story from "./components/Story";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
-import AnimeApp from "./movieApp.jsx";
+import AnimeApp from "./animeApp";
 import Auth from "./components/Auth";
-import MovieDetails from "./components/MovieDetails";
+import MovieDetails from "./components/AnimeDetails";
 import { getCurrentUser } from "./firebase";
 
 const ProtectedRoute = ({ children, user, loading }) => {
@@ -59,24 +59,21 @@ function App() {
         <Routes>
           <Route
             path="/"
-            element={user ? <Navigate to="/movies" replace /> : <LandingPage />}
+            element={user ? <Navigate to="/anime" replace /> : <LandingPage />}
           />
           <Route
             path="/login"
             element={
               user ? (
-                <Navigate to="/movies" replace />
+                <Navigate to="/anime" replace />
               ) : (
                 <Auth setUser={setUser} />
               )
             }
           />
+          <Route path="/dashboard" element={<Navigate to="/anime" replace />} />
           <Route
-            path="/dashboard"
-            element={<Navigate to="/movies" replace />}
-          />
-          <Route
-            path="/movies"
+            path="/anime"
             element={
               <ProtectedRoute user={user} loading={loading}>
                 <AnimeApp user={user} setUser={setUser} />
@@ -84,7 +81,7 @@ function App() {
             }
           />
           <Route
-            path="/movies/:id"
+            path="/anime/:id"
             element={
               <ProtectedRoute user={user} loading={loading}>
                 <MovieDetails />
@@ -93,7 +90,7 @@ function App() {
           />
           <Route
             path="*"
-            element={<Navigate to={user ? "/movies" : "/"} replace />}
+            element={<Navigate to={user ? "/anime" : "/"} replace />}
           />
         </Routes>
       </main>

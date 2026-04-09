@@ -22,20 +22,26 @@ const RecommendedForYou = ({ user }) => {
       setIsLoading(true);
       try {
         const prefs = await getUserPrefs();
-        const recommendedIds = await getDemographicRecommendations({ uid: user.uid, prefs });
-        
+        const recommendedIds = await getDemographicRecommendations({
+          uid: user.uid,
+          prefs,
+        });
+
         if (recommendedIds.length > 0) {
           // Fetch full TMDB details for each ID
           const moviePromises = recommendedIds.map(async (movieId) => {
             try {
-              const res = await fetch(`${API_BASE_URL}/movie/${movieId}`, API_OPTIONS);
+              const res = await fetch(
+                `${API_BASE_URL}/movie/${movieId}`,
+                API_OPTIONS,
+              );
               if (!res.ok) return null;
               return await res.json();
             } catch {
               return null;
             }
           });
-          
+
           const fullMovies = await Promise.all(moviePromises);
           setRecommendedMovies(fullMovies.filter(Boolean));
         }
@@ -63,32 +69,44 @@ const RecommendedForYou = ({ user }) => {
           Demographic Match Model Active
         </span>
       </div>
-      
+
       {isLoading ? (
         <div className="flex gap-4 overflow-x-auto pb-4 pt-2">
-           {[...Array(5)].map((_, i) => (
-             <div key={i} className="w-[180px] h-[270px] bg-white/5 rounded-md shrink-0 animate-pulse border border-white/5"></div>
-           ))}
+          {[...Array(5)].map((_, i) => (
+            <div
+              key={i}
+              className="w-[180px] h-[270px] bg-white/5 rounded-md shrink-0 animate-pulse border border-white/5"
+            ></div>
+          ))}
         </div>
       ) : (
         <div className="relative overflow-hidden w-full group py-2">
           <ul className="flex gap-4 overflow-x-auto pb-4 snap-x no-scrollbar">
             {recommendedMovies.map((movieItem) => (
-              <li key={movieItem.id} className="relative shrink-0 snap-start w-[140px] md:w-[180px] group/item transition-transform hover:-translate-y-2">
+              <li
+                key={movieItem.id}
+                className="relative shrink-0 snap-start w-[140px] md:w-[180px] group/item transition-transform hover:-translate-y-2"
+              >
                 <a
-                  href={`/movies/${movieItem.id}`}
+                  href={`/anime/${movieItem.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block overflow-hidden rounded-md relative shadow-lg"
                   onClick={() => updateMovieClickCount(movieItem)}
                 >
                   <img
-                    src={movieItem.poster_path ? `https://image.tmdb.org/t/p/w500${movieItem.poster_path}` : "/no-movie.png"}
+                    src={
+                      movieItem.poster_path
+                        ? `https://image.tmdb.org/t/p/w500${movieItem.poster_path}`
+                        : "/no-movie.png"
+                    }
                     alt={movieItem.title}
                     className="w-full aspect-[2/3] object-cover transition-transform duration-300 group-hover/item:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-0 group-hover/item:opacity-100 transition-opacity duration-300 flex items-end p-2">
-                     <p className="text-white font-semibold text-xs truncate w-full">{movieItem.title || movieItem.name}</p>
+                    <p className="text-white font-semibold text-xs truncate w-full">
+                      {movieItem.title || movieItem.name}
+                    </p>
                   </div>
                   <div className="absolute top-2 right-2 bg-pink-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded shadow-xl">
                     MATCH
@@ -96,7 +114,7 @@ const RecommendedForYou = ({ user }) => {
                 </a>
               </li>
             ))}
-           </ul>
+          </ul>
         </div>
       )}
     </section>
