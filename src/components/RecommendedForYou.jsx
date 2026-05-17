@@ -56,7 +56,11 @@ const RecommendedForYou = ({ user }) => {
                 API_OPTIONS,
               );
               if (!res.ok) return null;
-              return await res.json();
+              const data = await res.json();
+              if (data.genres && data.genres.some(g => g.id === 16)) {
+                return data;
+              }
+              return null;
             } catch {
               return null;
             }

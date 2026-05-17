@@ -1,6 +1,6 @@
 <!-- Improved compatibility of back to top link: See: https://github.com/othneildrew/Best-README-Template/pull/73 -->
-<a id="readme-top"></a>
 
+<a id="readme-top"></a>
 
 <!-- PROJECT LOGO -->
 <br />
@@ -52,6 +52,7 @@
 </details>
 
 <!-- ABOUT THE PROJECT -->
+
 ## About The Project
 
 [![Product Name Screen Shot][product-screenshot]](https://anime-recccc.vercel.app/)
@@ -61,6 +62,7 @@ Anime Hub is a dynamic and modern Anime Recommendation System designed to help y
 With integration to the TMDB API, it brings you real-time information on top-airing, most popular, and latest anime. You can search across a massive database, save your favorites using Firebase backend integration, and customize your user profile.
 
 ### Demographic Recommendation Model
+
 Anime Hub utilizes a purely demographic-based recommendation system to suggest anime tailored to each user. Instead of relying solely on global popularity or generic genres, our custom algorithm analyzes your profile details (such as **Age, State, and Country**) and compares them against the entire user base over our Firebase backend.
 
 By employing **Nearest Neighbor** and **Similarity Scoring** methodologies, the system groups users into a network based on shared backgrounds. It then calculates an accrued weight corresponding to the movies saved by your most similar peers, resulting in a personalized "Recommended For You" carousel. This custom engine ensures you can discover relevant anime effectively based entirely on demographic clustering.
@@ -69,22 +71,23 @@ By employing **Nearest Neighbor** and **Similarity Scoring** methodologies, the 
 
 ### Built With
 
-* [![React][React.js]][React-url]
-* [![Vite][Vite.js]][Vite-url]
-* [![TailwindCSS][TailwindCSS.com]][TailwindCSS-url]
-* [![Firebase][Firebase.com]][Firebase-url]
-* [![GSAP][GSAP.com]][GSAP-url]
+- [![React][React.js]][React-url]
+- [![Vite][Vite.js]][Vite-url]
+- [![TailwindCSS][TailwindCSS.com]][TailwindCSS-url]
+- [![Firebase][Firebase.com]][Firebase-url]
+- [![GSAP][GSAP.com]][GSAP-url]
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- GETTING STARTED -->
+
 ## Getting Started
 
 To get a local copy up and running, follow these simple steps.
 
 ### Prerequisites
 
-* npm
+- npm
   ```sh
   npm install npm@latest -g
   ```
@@ -102,7 +105,7 @@ To get a local copy up and running, follow these simple steps.
    ```
 4. Enter your API in `.env`
    ```js
-   VITE_TMDB_API_KEY=your_api_key_here
+   VITE_TMDB_API_KEY = your_api_key_here;
    ```
 5. Run the development server
    ```sh
@@ -112,12 +115,14 @@ To get a local copy up and running, follow these simple steps.
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- USAGE EXAMPLES -->
+
 ## Usage
 
 Anime Hub offers an intuitive interface where you can:
+
 - **Discover**: Browse the Spotlight Hero section and daily Trending lists.
 - **Search**: Use the debounced search bar to instantly find any anime using the TMDB database.
-- **Save**: Keep track of the shows you love by saving them directly to your collection. 
+- **Save**: Keep track of the shows you love by saving them directly to your collection.
 - **Profile**: Customize your user avatar, location, and other preferences syncing through Firebase.
 
 _For a live example, please refer to our [Live Demo](https://anime-recccc.vercel.app/)_
@@ -125,14 +130,15 @@ _For a live example, please refer to our [Live Demo](https://anime-recccc.vercel
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- ROADMAP -->
+
 ## Roadmap
 
 - [x] Initial UI Design & layout setup
 - [x] TMDB API Integration for real-time anime queries
-- [x] Integrate Firebase for saved movies and user preferences 
+- [x] Integrate Firebase for saved anime and user preferences
 - [ ] Add Multi-language Support
-    - [ ] Spanish
-    - [ ] Japanese
+  - [ ] Spanish
+  - [ ] Japanese
 - [ ] Implement robust user authentication
 
 See the [open issues](https://github.com/SimpleCyber/anime-recommendation-system/issues) for a full list of proposed features (and known issues).
@@ -140,6 +146,7 @@ See the [open issues](https://github.com/SimpleCyber/anime-recommendation-system
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- CONTRIBUTING -->
+
 ## Contributing
 
 Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
@@ -156,6 +163,7 @@ Don't forget to give the project a star! Thanks again!
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- LICENSE -->
+
 ## License
 
 Distributed under the Unlicense License. See `LICENSE` for more information.
@@ -163,6 +171,7 @@ Distributed under the Unlicense License. See `LICENSE` for more information.
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- CONTACT -->
+
 ## Contact
 
 SimpleCyber - [@SimpleCyber](https://github.com/SimpleCyber)
@@ -172,17 +181,19 @@ Project Link: [https://github.com/SimpleCyber/anime-recommendation-system](https
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- ACKNOWLEDGMENTS -->
+
 ## Acknowledgments
 
-* [TMDB API](https://www.themoviedb.org/documentation/api)
-* [Anime Hub Design Inspiration](https://hianime.to/)
-* [Phosphor Icons / Lucide React](https://lucide.dev/)
-* [TailwindCSS Components](https://tailwindcss.com/)
+- [TMDB API](https://www.themoviedb.org/documentation/api)
+- [Anime Hub Design Inspiration](https://hianime.to/)
+- [Phosphor Icons / Lucide React](https://lucide.dev/)
+- [TailwindCSS Components](https://tailwindcss.com/)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- MARKDOWN LINKS & IMAGES -->
 <!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
+
 [contributors-shield]: https://img.shields.io/github/contributors/SimpleCyber/anime-recommendation-system.svg?style=for-the-badge
 [contributors-url]: https://github.com/SimpleCyber/anime-recommendation-system/graphs/contributors
 [forks-shield]: https://img.shields.io/github/forks/SimpleCyber/anime-recommendation-system.svg?style=for-the-badge

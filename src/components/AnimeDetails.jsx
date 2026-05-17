@@ -32,10 +32,13 @@ const MovieDetails = () => {
         );
         if (!response.ok) throw new Error("Failed to fetch movie details");
         const data = await response.json();
+        if (!data.genres || !data.genres.some((g) => g.id === 16)) {
+          throw new Error("This media is not available.");
+        }
         setMovie(data);
       } catch (err) {
         console.error(err);
-        setError("Could not load movie details.");
+        setError(err.message || "Could not load movie details.");
       } finally {
         setLoading(false);
       }
@@ -46,7 +49,7 @@ const MovieDetails = () => {
         const ids = await getSavedMovies();
         setSavedMovieIds(ids);
       } catch (err) {
-        console.error("Failed to fetch saved movies", err);
+        console.error("Failed to fetch saved anime", err);
       }
     };
 

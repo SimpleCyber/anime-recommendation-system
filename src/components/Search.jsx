@@ -6,7 +6,7 @@ const Search = ({ searchTerm, setSearchTerm, onToggleFilter, isFilterOpen }) => 
 
         <input
           type="text"
-          placeholder="Search through thousands of movies"
+          placeholder="Search through thousands of anime"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />

@@ -252,7 +252,7 @@ export const getSavedMovies = async () => {
 
     return querySnapshot.docs.map((docSnap) => docSnap.data().movieId);
   } catch (error) {
-    console.error("Error fetching saved movies", error);
+    console.error("Error fetching saved anime", error);
     return [];
   }
 };

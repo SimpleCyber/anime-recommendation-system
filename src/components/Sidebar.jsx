@@ -80,12 +80,12 @@ const Sidebar = ({
         <button
           onClick={() => setActiveView("saved")}
           className={`w-full flex items-center ${isCollapsed ? "justify-center" : "gap-4"} px-4 py-3 rounded-xl transition-all ${activeView === "saved" ? "bg-violet-600/20 text-blue-100 border border-violet-500/20" : "text-blue-50/60 hover:bg-white/5 hover:text-blue-100"}`}
-          title="Saved Movies"
+          title="saved anime"
         >
           <TiHeartOutline className="text-xl shrink-0" />
           {!isCollapsed && (
             <span className="text-sm font-semibold truncate whitespace-nowrap transition-opacity duration-300">
-              Saved Movies
+              Saved Anime
             </span>
           )}
         </button>

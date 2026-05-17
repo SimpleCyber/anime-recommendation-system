@@ -12,12 +12,20 @@ const calculateDemographicSimilarity = (prefsA, prefsB) => {
   if (!prefsA || !prefsB) return score;
 
   // Exact match on Country gives high weight
-  if (prefsA.country && prefsB.country && prefsA.country.toLowerCase() === prefsB.country.toLowerCase()) {
+  if (
+    prefsA.country &&
+    prefsB.country &&
+    prefsA.country.toLowerCase() === prefsB.country.toLowerCase()
+  ) {
     score += 3;
   }
 
   // Exact match on State gives additional weight
-  if (prefsA.state && prefsB.state && prefsA.state.toLowerCase() === prefsB.state.toLowerCase()) {
+  if (
+    prefsA.state &&
+    prefsB.state &&
+    prefsA.state.toLowerCase() === prefsB.state.toLowerCase()
+  ) {
     score += 2;
   }
 
@@ -42,7 +50,11 @@ const calculateDemographicSimilarity = (prefsA, prefsB) => {
  * @returns {Promise<Array<string>>} Array of recommended movie IDs
  */
 export const getDemographicRecommendations = async (currentUserDetails) => {
-  if (!currentUserDetails || !currentUserDetails.uid || !currentUserDetails.prefs) {
+  if (
+    !currentUserDetails ||
+    !currentUserDetails.uid ||
+    !currentUserDetails.prefs
+  ) {
     return [];
   }
 
@@ -51,9 +63,11 @@ export const getDemographicRecommendations = async (currentUserDetails) => {
     const usersSnapshot = await getDocs(collection(db, "users"));
     const otherUsers = [];
 
-    // Also collect current user's saved movies to exclude them
+    // Also collect current user's saved anime to exclude them
     let currentUserSavedIds = new Set();
-    const currentUserSavedSnapshot = await getDocs(collection(db, "users", currentUserDetails.uid, "saved_movies"));
+    const currentUserSavedSnapshot = await getDocs(
+      collection(db, "users", currentUserDetails.uid, "saved_movies"),
+    );
     currentUserSavedSnapshot.forEach((docSnap) => {
       currentUserSavedIds.add(docSnap.data().movieId.toString());
     });
@@ -61,36 +75,42 @@ export const getDemographicRecommendations = async (currentUserDetails) => {
     // 2. Compute similarity matrix
     for (const docSnap of usersSnapshot.docs) {
       if (docSnap.id === currentUserDetails.uid) continue;
-      
+
       const userData = docSnap.data();
-      const similarity = calculateDemographicSimilarity(currentUserDetails.prefs, userData.prefs);
-      
+      const similarity = calculateDemographicSimilarity(
+        currentUserDetails.prefs,
+        userData.prefs,
+      );
+
       // Only consider users with some similarity
       if (similarity > 0) {
         otherUsers.push({
           uid: docSnap.id,
-          similarity
+          similarity,
         });
       }
     }
 
     // Sort by most similar descending
     otherUsers.sort((a, b) => b.similarity - a.similarity);
-    
+
     // Top K similar users (e.g. top 5)
     const topUsers = otherUsers.slice(0, 5);
 
-    // 3. Aggregate saved movies from top similar users
+    // 3. Aggregate saved anime from top similar users
     const recommendedMovieScores = {}; // movieId -> score
-    
+
     for (const topUser of topUsers) {
-      const savedSnapshot = await getDocs(collection(db, "users", topUser.uid, "saved_movies"));
+      const savedSnapshot = await getDocs(
+        collection(db, "users", topUser.uid, "saved_movies"),
+      );
       savedSnapshot.forEach((docSnap) => {
         const movieId = docSnap.data().movieId.toString();
         // If the current user hasn't saved it already
         if (!currentUserSavedIds.has(movieId)) {
           // Weight the movie by the user's similarity score
-          recommendedMovieScores[movieId] = (recommendedMovieScores[movieId] || 0) + topUser.similarity;
+          recommendedMovieScores[movieId] =
+            (recommendedMovieScores[movieId] || 0) + topUser.similarity;
         }
       });
     }
@@ -98,11 +118,10 @@ export const getDemographicRecommendations = async (currentUserDetails) => {
     // 4. Sort recommended movies by accrued score
     const sortedRecommendations = Object.entries(recommendedMovieScores)
       .sort((a, b) => b[1] - a[1])
-      .map(entry => entry[0]);
+      .map((entry) => entry[0]);
 
     // Return the Top 10 recommendations
     return sortedRecommendations.slice(0, 10);
-    
   } catch (error) {
     console.error("Error generating demographic recommendations:", error);
     return [];
